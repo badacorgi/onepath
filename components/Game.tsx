@@ -22,8 +22,8 @@ interface GameProps {
   palette: Palette;
 }
 
-const NODE_RADIUS = 12;
-const HIT_RADIUS = 25;
+const NODE_RADIUS = 18;
+const HIT_RADIUS = 28;
 
 const getEdgeKey = (n1: number, n2: number): string => [n1, n2].sort().join('-');
 
@@ -33,7 +33,10 @@ const Game: React.FC<GameProps> = ({ level, onComplete, palette }) => {
   const [mousePosition, setMousePosition] = useState<{ x: number; y: number } | null>(null);
   const [hintsRemaining, setHintsRemaining] = useState(3);
   const [solutionPath, setSolutionPath] = useState<Node[] | null>(null);
-  const [hintEdgesToShow, setHintEdgesToShow] = useState<Set<string>>(new Set());
+  // Fix: Explicitly type the Set generic to string. This prevents TypeScript from inferring
+  // the state as `Set<unknown>` when initialized with an empty Set, which would cause a
+  // runtime error when trying to call string methods on its elements.
+  const [hintEdgesToShow, setHintEdgesToShow] = useState(new Set<string>());
 
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -43,7 +46,8 @@ const Game: React.FC<GameProps> = ({ level, onComplete, palette }) => {
     setMousePosition(null);
     setHintsRemaining(3);
     setSolutionPath(null);
-    setHintEdgesToShow(new Set());
+    // Fix: Ensure the hint edges are reset with a correctly typed Set of strings.
+    setHintEdgesToShow(new Set<string>());
   }, [level]);
 
   const visitedEdges = useMemo(() => {
@@ -196,7 +200,7 @@ const Game: React.FC<GameProps> = ({ level, onComplete, palette }) => {
                 x2={n2.x}
                 y2={n2.y}
                 stroke={isVisited ? "transparent" : palette.baseEdge}
-                strokeWidth="4"
+                strokeWidth="8"
                 strokeLinecap="round"
               />
             );
@@ -215,9 +219,9 @@ const Game: React.FC<GameProps> = ({ level, onComplete, palette }) => {
                 x2={n2.x}
                 y2={n2.y}
                 stroke={palette.hint}
-                strokeWidth="6"
+                strokeWidth="10"
                 strokeLinecap="round"
-                strokeDasharray="10 5"
+                strokeDasharray="12 6"
                 className="opacity-80 pointer-events-none"
               />
             );
@@ -235,7 +239,7 @@ const Game: React.FC<GameProps> = ({ level, onComplete, palette }) => {
                   y2={node.y}
                   stroke={palette.primary}
                   className={isLevelComplete ? 'animate-pulse' : ''}
-                  strokeWidth="8"
+                  strokeWidth="16"
                   strokeLinecap="round"
                 />
               );
@@ -248,8 +252,8 @@ const Game: React.FC<GameProps> = ({ level, onComplete, palette }) => {
                 x2={mousePosition.x}
                 y2={mousePosition.y}
                 stroke={palette.primary}
-                strokeWidth="4"
-                strokeDasharray="5 5"
+                strokeWidth="8"
+                strokeDasharray="6 6"
                 strokeLinecap="round"
                 style={{ opacity: 0.7 }}
             />
@@ -295,7 +299,7 @@ const Game: React.FC<GameProps> = ({ level, onComplete, palette }) => {
                   fill={fillColor}
                   className="transition-all duration-200"
                   stroke="#1e293b"
-                  strokeWidth="3"
+                  strokeWidth="5"
                 />
               </g>
             );
@@ -312,7 +316,7 @@ const Game: React.FC<GameProps> = ({ level, onComplete, palette }) => {
             <path d="M12 2.25a.75.75 0 01.75.75v.518c.95.15 1.84.46 2.66.862a.75.75 0 01.44 1.22l-1.037 1.63c-.22.345-.11.81.24 1.036.35.226.74.39 1.15.5.41.11.69.51.69.94v1.36c0 .42-.27.8-.66 1.02a11.106 11.106 0 01-2.92 1.347.75.75 0 01-.78-.138l-1.037-1.037a.75.75 0 00-1.06 0l-1.037 1.037a.75.75 0 01-.78.138A11.106 11.106 0 014.01 13.6c-.39-.22-.66-.6-.66-1.02v-1.36c0-.43.28-.83.69-.94.41-.11.8-.274 1.15-.5.35-.226.46-.69.24-1.036L4.4 7.6a.75.75 0 01.44-1.22c.82-.403 1.71-.713 2.66-.862V3a.75.75 0 01.75-.75zM10.5 18a1.5 1.5 0 103 0h-3z" />
             <path d="M12 21a.75.75 0 01.75.75v.01a.75.75 0 01-1.5 0V21.75a.75.75 0 01.75-.75z" />
           </svg>
-          힌트 ({hintsRemaining})
+          힌트 표시 ({hintsRemaining})
         </button>
         <button
           onClick={resetLevel}

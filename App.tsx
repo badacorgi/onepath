@@ -1,6 +1,9 @@
+
 import React, { useState, useCallback } from 'react';
 import Game from './components/Game';
 import { LEVELS } from './constants/levels';
+import { generateLevel } from './utils/levelGenerator';
+import { Level } from './types';
 
 const PALETTES = [
   { primary: '#22d3ee', secondary: '#34d399', hint: '#f59e0b', hintHover: '#fde047', button: '#0d9488', buttonHover: '#14b8a6', baseEdge: '#475569', node: { idle: '#94a3b8', active: '#67e8f9', start: '#22d3ee', path: '#0e7490', complete: '#34d399' } },
@@ -17,10 +20,10 @@ const PALETTES = [
 
 const App: React.FC = () => {
   const [levelIndex, setLevelIndex] = useState(0);
-  const [gameState, setGameState] = useState<'playing' | 'level-complete' | 'game-over'>('playing');
+  const [currentLevel, setCurrentLevel] = useState<Level>(LEVELS[0]);
+  const [gameState, setGameState] = useState<'playing' | 'level-complete'>('playing');
 
   const palette = PALETTES[levelIndex % PALETTES.length];
-  const currentLevel = LEVELS[levelIndex];
 
   const handleLevelComplete = useCallback(() => {
     setTimeout(() => {
@@ -29,16 +32,14 @@ const App: React.FC = () => {
   }, []);
 
   const handleNextLevel = () => {
-    if (levelIndex < LEVELS.length - 1) {
-      setLevelIndex(prev => prev + 1);
-      setGameState('playing');
-    } else {
-      setGameState('game-over');
-    }
-  };
+    const nextLevelIndex = levelIndex + 1;
+    setLevelIndex(nextLevelIndex);
 
-  const handlePlayAgain = () => {
-    setLevelIndex(0);
+    if (nextLevelIndex < LEVELS.length) {
+      setCurrentLevel(LEVELS[nextLevelIndex]);
+    } else {
+      setCurrentLevel(generateLevel(nextLevelIndex));
+    }
     setGameState('playing');
   };
 
@@ -53,27 +54,10 @@ const App: React.FC = () => {
             <p className="text-slate-300 mb-8">훌륭합니다. 다음 도전에 준비되셨나요?</p>
             <button
               onClick={handleNextLevel}
-              // FIX: Cast style object to React.CSSProperties to allow for CSS custom properties.
               style={{ backgroundColor: palette.button, '--hover-color': palette.buttonHover } as React.CSSProperties}
               className="px-8 py-3 text-white font-bold rounded-lg shadow-md hover:bg-[var(--hover-color)] transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-opacity-75"
             >
               다음 레벨
-            </button>
-          </div>
-        );
-      case 'game-over':
-        const finalPalette = PALETTES[(LEVELS.length -1) % PALETTES.length];
-        return (
-          <div className="flex flex-col items-center justify-center bg-slate-800 p-8 rounded-lg shadow-xl text-center h-[500px] w-full max-w-lg">
-            <h2 className="text-4xl font-bold mb-4" style={{ color: finalPalette.secondary }}>축하합니다!</h2>
-            <p className="text-slate-300 mb-8">모든 퍼즐을 마스터하셨습니다!</p>
-            <button
-              onClick={handlePlayAgain}
-              // FIX: Cast style object to React.CSSProperties to allow for CSS custom properties.
-              style={{ backgroundColor: finalPalette.button, '--hover-color': finalPalette.buttonHover } as React.CSSProperties}
-              className="px-8 py-3 text-white font-bold rounded-lg shadow-md hover:bg-[var(--hover-color)] transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-opacity-75"
-            >
-              다시하기
             </button>
           </div>
         );
@@ -82,7 +66,7 @@ const App: React.FC = () => {
 
   return (
     <main 
-        className="min-h-screen w-full flex flex-col items-center justify-center p-4 text-slate-100 font-sans"
+        className="min-h-screen w-full flex flex-col items-center justify-center p-4 text-slate-100"
         style={{ '--primary-color': palette.primary, '--secondary-color': palette.secondary, '--hint-color': palette.hint, '--hint-hover-color': palette.hintHover } as React.CSSProperties}
     >
       <div className="text-center mb-6">
